@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  # Keep every CI run away from a committed database and out of the repo tree.
+  SEOINTEL_DATA_DIR: ${{ github.workspace }}/.ci/data
+  SEOINTEL_DB: ${{ github.workspace }}/.ci/data/seo_intelligence.db
+  SEOINTEL_REPORT_DIR: ${{ github.workspace }}/.ci/reports
+  STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+
+jobs:
+  quality:
+    name: Lint, test, render
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          python -c "import streamlit, bs4, requests, reportlab; print('runtime imports OK')"
+
+      - name: Guard against committed secrets
+        run: |
+          if [ -f .streamlit/secrets.toml ]; then
+            echo "::error file=.streamlit/secrets.toml::Real secrets must never be committed; keep only secrets.toml.example."
+            exit 1
+          fi
+          if ! git ls-files --error-unmatch .streamlit/secrets.toml >/dev/null 2>&1; then
+            echo "secrets.toml is not tracked - OK"
+          fi
+
+      - name: Lint (ruff)
+        run: ruff check . --output-format=github
+
+      - name: Unit tests (pytest)
+        run: pytest --maxfail=1
+
+      - name: Page import + render smoke (AppTest)
+        run: python scripts/smoke_pages.py
+
+      - name: Verify no runtime artefacts were produced in the repo
+        run: |
+          if [ -d data ]; then
+            echo "::error::data/ was created during CI; SEOINTEL_DATA_DIR is not being honoured."
+            exit 1
+          fi
+          echo "database stayed outside the repository - OK"
