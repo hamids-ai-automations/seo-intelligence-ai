@@ -1,8 +1,25 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: a60f8e46820ea466ef0868a20e79d739_fa55b79be9fa11f1961f525400f8a581
+    ReservedCode1: xSMadW58ZOOVQUdsA7wZtp+XwUHqF2DuHjimj1eGFx4cviVqKeZkLGSw3YQvQj0Bg/piaRLJDdbrWZdR/BDp9hh+WtMTIA6M1myJvxC12ROxszjClxKRNH4LUSc88ex3ob1b32uARFUeZEheMMh0hMSBf7c4W4wtSunZHFm+0Z8JG1/X3U0GqExs7Hk=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: a60f8e46820ea466ef0868a20e79d739_fa55b79be9fa11f1961f525400f8a581
+    ReservedCode2: xSMadW58ZOOVQUdsA7wZtp+XwUHqF2DuHjimj1eGFx4cviVqKeZkLGSw3YQvQj0Bg/piaRLJDdbrWZdR/BDp9hh+WtMTIA6M1myJvxC12ROxszjClxKRNH4LUSc88ex3ob1b32uARFUeZEheMMh0hMSBf7c4W4wtSunZHFm+0Z8JG1/X3U0GqExs7Hk=
+---
+
 # Architecture — SEO Intelligence AI
 
-**Version:** 1.2.0 · **Last reviewed:** 2026-11-27
+**Version:** 1.3.0 · **Last reviewed:** 2026-11-27
 Scope: how the shipped code in `D:\GitHub Profile\streamlit.io\seo-intelligence-ai` is actually structured.
 Every statement below is derived from the source; anything merely planned is called out as such.
+
+Deployment topology: the same `app.py` runs two ways — locally (`streamlit run app.py`, Python 3.12.10) and on
+Streamlit Community Cloud at <https://hamid-seo-intelligence-ai.streamlit.app/> (repo
+`hamids-ai-automations/seo-intelligence-ai`, branch `main`, entrypoint `app.py`, Python 3.14.10, streamlit
+1.67.0). No architecture component is environment-specific: the cloud instance has no secrets configured and
+starts on an empty SQLite file, so it exercises the offline-first path described in §1.
 
 ---
 
@@ -351,3 +368,4 @@ configures the page and runs the navigation; it contains no feature logic.
   serialisation out of the page modules.
 - **Real Search Console / Analytics data:** would require a new client module, an OAuth flow and new settings
   keys — **none of this exists today** (see PROJECT_PROGRESS.md §5.4).
+*（内容由AI生成，仅供参考）*

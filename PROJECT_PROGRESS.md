@@ -1,6 +1,20 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: a60f8e46820ea466ef0868a20e79d739_f0589bc5e9fa11f1a20652540072b1e8
+    ReservedCode1: 7LTDpR7DESpQiwIvA7E8y40R54JpFyulFXgx7mFpk/eVqx977ECTwSyL375ybLiQ3iX0aShiGjDneGXDT6YPIsxlbbsOIL9DzJPyt6aoBN0iDVjbwK0kXHdj2x/nHm/IEc8jynJZ/DggnScxPAENpVWQLx2AkJro0fvCyGPspZtV1RbJ3pRT1+bJ3UQ=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: a60f8e46820ea466ef0868a20e79d739_f0589bc5e9fa11f1a20652540072b1e8
+    ReservedCode2: 7LTDpR7DESpQiwIvA7E8y40R54JpFyulFXgx7mFpk/eVqx977ECTwSyL375ybLiQ3iX0aShiGjDneGXDT6YPIsxlbbsOIL9DzJPyt6aoBN0iDVjbwK0kXHdj2x/nHm/IEc8jynJZ/DggnScxPAENpVWQLx2AkJro0fvCyGPspZtV1RbJ3pRT1+bJ3UQ=
+---
+
 # PROJECT PROGRESS — SEO Intelligence AI
 
-**Version:** 1.2.0 · **Last updated:** 2026-11-27 · **Evaluated at:** `D:\GitHub Profile\streamlit.io\seo-intelligence-ai`
+**Version:** 1.3.0 · **Last updated:** 2026-11-27 · **Evaluated at:** `D:\GitHub Profile\streamlit.io\seo-intelligence-ai`
+
+**Live instance:** <https://hamid-seo-intelligence-ai.streamlit.app/> — Streamlit Community Cloud, repo
+`hamids-ai-automations/seo-intelligence-ai`, branch `main`, entrypoint `app.py`.
 
 This document records what actually exists in the repository, how it was verified, and what is still
 missing. Status claims below are backed by commands that were run against the real code on 2026-11-27
@@ -28,6 +42,8 @@ missing. Status claims below are backed by commands that were run against the re
 | Secrets template | ✅ Complete (this pass) | `.streamlit/secrets.toml.example` |
 | CI workflow (lint + tests + render smoke) | ✅ Green on GitHub | `.github/workflows/ci.yml`, runs on push |
 | Git repository / remote | ✅ Published | `github.com/hamids-ai-automations/seo-intelligence-ai`, first commit `0cc3aaa` |
+| Hosted deployment (Streamlit Community Cloud) | ✅ Live | <https://hamid-seo-intelligence-ai.streamlit.app/> — build succeeded (Python 3.14.10, streamlit 1.67.0), Overview verified in a browser; details in `DEPLOYMENT_STATUS.md` §5.1/§8 |
+| Hosted instance data | ⚠️ Ephemeral | Cloud starts on an empty SQLite DB and shows the bundled sample audit; local `data/` is never uploaded and hosted changes are lost on rebuild |
 | Screenshots | ✅ Captured | 13 full-page PNGs in `assets/screenshots/` (untracked — commit pending) |
 | Google Search Console / Analytics / Ads integration | ❌ Not implemented | No client, no key, no code path |
 | Dedicated "Technical SEO Analyzer" page | ✅ Complete | `app_pages/technical.py` (route `/technical`, Audit group); the technical family — 6 checks, 25 points — rendered from the active audit |
@@ -178,11 +194,13 @@ it is not rediscovered as a bug. `DEPLOYMENT_STATUS.md` §5.3 probes `/` accordi
 ## 6. Suggested next steps (ordered by value)
 
 1. Commit `assets/screenshots/` and push so the README images resolve on GitHub.
-2. Deploy to Streamlit Community Cloud (blocked on interactive GitHub OAuth login) — then record the live URL
-   in `DEPLOYMENT_STATUS.md` §7.
+2. ~~Deploy to Streamlit Community Cloud~~ — **done**: live at <https://hamid-seo-intelligence-ai.streamlit.app/>
+   (repo `hamids-ai-automations/seo-intelligence-ai`, branch `main`, `app.py`; Python 3.14.10, streamlit 1.67.0,
+   build succeeded, Overview verified in a browser). Recorded in `DEPLOYMENT_STATUS.md` §5.1/§7/§8.
 3. Resolve the `/overview` 404 quirk (§5.9) or document the root URL as canonical in the README.
 4. Add `tests/test_db.py` (round-trip save → get → delete against a temporary DB) and cover the remaining
    untested models: keyword planner, content analyser, competitors, backlinks.
 5. Decide whether Search Console / Analytics integration is in scope at all (currently explicitly out of
    scope).
 6. Trim unused dependencies (§5.7).
+*（内容由AI生成，仅供参考）*

@@ -1,4 +1,20 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: a60f8e46820ea466ef0868a20e79d739_eb52be59e9fa11f1961f525400f8a581
+    ReservedCode1: U9cxipT1hjvnawc2nfjaVyBInAkedlz5U2B6SyNpX0/uH7ZqbKWCN5XsOR50hXavweEpmjYh/2nYFSQERE63rkSbeTzgydV4wARL6VQL+LI/9+xezeQiJx31yDJ+vfKhY/ULNB+qgWdTDxs/BsQ62uKwGM/kcNDhJk68/N//NEuigjPryZZnIEhe4/A=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: a60f8e46820ea466ef0868a20e79d739_eb52be59e9fa11f1961f525400f8a581
+    ReservedCode2: U9cxipT1hjvnawc2nfjaVyBInAkedlz5U2B6SyNpX0/uH7ZqbKWCN5XsOR50hXavweEpmjYh/2nYFSQERE63rkSbeTzgydV4wARL6VQL+LI/9+xezeQiJx31yDJ+vfKhY/ULNB+qgWdTDxs/BsQ62uKwGM/kcNDhJk68/N//NEuigjPryZZnIEhe4/A=
+---
+
 # SEO Intelligence AI
+
+[![Live demo](https://img.shields.io/badge/live%20demo-hamid--seo--intelligence--ai.streamlit.app-FF4B4B?logo=streamlit&logoColor=white)](https://hamid-seo-intelligence-ai.streamlit.app/)
+
+**▶ Live demo — <https://hamid-seo-intelligence-ai.streamlit.app/>**
+Hosted on Streamlit Community Cloud. No install, no API keys, no sign-in: the app opens on the Overview page.
 
 > AI-powered website audit & growth intelligence — an offline-first Streamlit workspace by Muhammad Hamid.
 
@@ -19,10 +35,12 @@ measured.
 |---|---|
 | **Repository** | [hamids-ai-automations/seo-intelligence-ai](https://github.com/hamids-ai-automations/seo-intelligence-ai) — public, first commit `0cc3aaa` |
 | **CI** | Green — `.github/workflows/ci.yml` runs `ruff check`, `pytest` (95 tests) and a headless render gate over all 13 pages |
-| **Hosted demo** | **Not deployed yet.** Streamlit Community Cloud needs an interactive GitHub OAuth login, which has not been completed. Run it locally: see [Local setup](#local-setup) |
+| **Hosted demo** | **Live** — <https://hamid-seo-intelligence-ai.streamlit.app/> on Streamlit Community Cloud (repo `hamids-ai-automations/seo-intelligence-ai`, branch `main`, entrypoint `app.py`; Python 3.14.10, streamlit 1.67.0) |
+| **Hosted data** | The cloud instance starts on a **fresh, empty SQLite database**; the numbers you see there come from the bundled sample audit. Local `data/` is git-ignored and is never uploaded |
 | **App root** | `/` — the Overview page is the default route, so `/overview` returns 404 by design (see `PROJECT_PROGRESS.md` §5.9) |
 
-Nothing in this repository is a live service; the screenshots below were taken from a local run.
+The screenshots below were captured from a local run and match the hosted layout. The deployment details,
+build log and operational caveats live in [`DEPLOYMENT_STATUS.md`](DEPLOYMENT_STATUS.md).
 
 ---
 
@@ -363,22 +381,27 @@ in any local Markdown viewer.
 
 ## Deployment
 
-### Streamlit Community Cloud
+### Streamlit Community Cloud — already deployed
 
-The source is already published at `hamids-ai-automations/seo-intelligence-ai` with `app.py` at the
-repository root, so only the console steps remain — the hosted instance itself does **not** exist yet.
+Live instance: **<https://hamid-seo-intelligence-ai.streamlit.app/>**
 
-1. ~~Push the repository to GitHub~~ — done.
-2. In Streamlit Community Cloud choose **New app → From existing repo**, then set **Main file path** to
-   `app.py`.
-3. Select **Python 3.12**; dependencies come from `requirements.txt` automatically.
-4. Add keys under **App settings → Secrets** if you want live data:
-   ```toml
-   GEMINI_API_KEY = "..."
-   PAGESPEED_API_KEY = "..."
-   ```
-   These map 1:1 to the environment variable names the code reads.
-5. Deploy. The app starts on the bundled sample audit, so it is demonstrable immediately.
+| Setting | Value |
+|---|---|
+| Repository / branch | `hamids-ai-automations/seo-intelligence-ai` · `main` |
+| Main file path | `app.py` |
+| Runtime provisioned by the platform | Python 3.14.10 · streamlit 1.67.0 |
+| Secrets | none — the app runs on the bundled sample audit |
+
+Pushes to `main` rebuild the app automatically. To stand up a second instance, choose **New app → From existing
+repo**, set **Main file path** to `app.py`, and add keys under **App settings → Secrets** if you want live data:
+
+```toml
+GEMINI_API_KEY = "..."
+PAGESPEED_API_KEY = "..."
+```
+
+These map 1:1 to the environment variable names the code reads. Without them the app starts on the bundled
+sample audit and is fully demonstrable.
 
 ### Any container / VM
 
@@ -395,6 +418,8 @@ streamlit run app.py --server.port 8501 --server.headless true
 - `browser.gatherUsageStats = false`, so no Streamlit telemetry is sent.
 - The SQLite file is local to the instance. On ephemeral hosting (Community Cloud, most containers) history
   resets on redeploy; mount a persistent volume or set `SEOINTEL_DATA_DIR` to one if history matters.
+- The hosted instance starts on an **empty database**: schema is created on first connect and the Overview then
+  builds the bundled sample audit. Nothing from a local `data/` directory is ever uploaded (it is git-ignored).
 - Current deployment readiness and known gaps: see [DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md).
 
 ---
@@ -428,3 +453,4 @@ streamlit run app.py --server.port 8501 --server.headless true
 ## License
 
 MIT — see [LICENSE](LICENSE). © 2026 Muhammad Hamid.
+*（内容由AI生成，仅供参考）*

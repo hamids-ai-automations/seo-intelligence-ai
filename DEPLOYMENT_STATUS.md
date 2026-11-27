@@ -1,12 +1,25 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: a60f8e46820ea466ef0868a20e79d739_f7510cf8e9fa11f1a20652540072b1e8
+    ReservedCode1: y4RcYFuy6Aig67par+UeaWAdlIJmgPhlJV4JHKsNP/BilTt1eNb1dgwz7V4rWEjBjWlkC3NIODLQT93rYBEc0Nj8JAoa35LAJEFL05078qdIs6kI7kSEHgUv389hE1zLC47Rav5Vlwt9OEKDEnZRNMfAU8uPxSTB43LZPKPDugDDMgrz1vSnfIgQX0M=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: a60f8e46820ea466ef0868a20e79d739_f7510cf8e9fa11f1a20652540072b1e8
+    ReservedCode2: y4RcYFuy6Aig67par+UeaWAdlIJmgPhlJV4JHKsNP/BilTt1eNb1dgwz7V4rWEjBjWlkC3NIODLQT93rYBEc0Nj8JAoa35LAJEFL05078qdIs6kI7kSEHgUv389hE1zLC47Rav5Vlwt9OEKDEnZRNMfAU8uPxSTB43LZPKPDugDDMgrz1vSnfIgQX0M=
+---
+
 # DEPLOYMENT STATUS — SEO Intelligence AI
 
-**Version:** 1.2.0 · **Assessed:** 2026-11-27 · **Assessor:** local automated verification plus the GitHub Actions run
+**Version:** 1.3.0 · **Assessed:** 2026-11-27 · **Assessor:** local automated verification, the GitHub Actions run, and a browser check of the hosted app
 
-Verdict up front: **published and CI-green on GitHub; still not hosted anywhere.** The source is public at
-<https://github.com/hamids-ai-automations/seo-intelligence-ai> (first commit `0cc3aaa`) and the `CI` workflow
-runs lint → pytest → headless render gate on every push. What remains is only the hosted instance: Streamlit
-Community Cloud deployment has **not** been performed because it requires an interactive GitHub OAuth login
-that cannot be completed unattended. Nothing here should be read as "live".
+Verdict up front: **published, CI-green and deployed.** The source is public at
+<https://github.com/hamids-ai-automations/seo-intelligence-ai> (first commit `0cc3aaa`), the `CI` workflow
+runs lint → pytest → headless render gate on every push, and the app is now hosted on Streamlit Community Cloud
+at **<https://hamid-seo-intelligence-ai.streamlit.app/>** — the build succeeded and the Overview page was
+confirmed rendering in a browser (score 58/100, 31 rules evaluated, 4 historical audits, 14 pages in the sidebar).
+Only what was verified on that instance is recorded below: no uptime figures, custom domains or user counts are
+asserted.
 
 ---
 
@@ -25,7 +38,7 @@ that cannot be completed unattended. Nothing here should be read as "live".
 | CI pipeline | ✅ Green | `.github/workflows/ci.yml` runs on push: `ruff check`, `pytest` (95), `scripts/smoke_pages.py` (13 pages), secrets guard |
 | Git repository / remote | ✅ Published | `github.com/hamids-ai-automations/seo-intelligence-ai`, branch published, first commit `0cc3aaa` |
 | Screenshots for the README | ✅ Captured | 13 full-page PNGs (`01-overview.png` … `13-about.png`, 3.39 MB total) in `assets/screenshots/`; still untracked in the working tree — commit pending |
-| Hosted deployment (Community Cloud / VM) | ❌ Pending | No hosted instance exists. Community Cloud needs an interactive GitHub OAuth login, which blocks unattended runs; self-hosting is unstarted |
+| Hosted deployment (Community Cloud) | ✅ Live | <https://hamid-seo-intelligence-ai.streamlit.app/> — repo `hamids-ai-automations/seo-intelligence-ai`, branch `main`, entrypoint `app.py`; build succeeded and the app renders (see §8) |
 | Persistent storage in hosting | ⚠️ Design note | SQLite lives on the instance's local disk; ephemeral hosts lose history on redeploy |
 
 ---
@@ -39,7 +52,8 @@ that cannot be completed unattended. Nothing here should be read as "live".
 | Streamlit (verified) | 1.67.0 |
 | Requirement floor | `streamlit>=1.67,<2`, `pandas>=3.0,<4`, `numpy>=2.3,<3`, `altair>=6.0,<7`, `beautifulsoup4>=4.13,<5`, `requests>=2.32,<3`, `pydantic>=2.9,<3`, `reportlab>=5.0,<6` |
 | Dev extra | `pytest>=8.0`, `pytest-cov>=5.0`, `ruff>=0.6` |
-| Target runtime for hosting | Python 3.12 (`project.target-version = py312`) |
+| Hosted runtime (verified in the build log) | Python **3.14.10**, streamlit **1.67.0** (Community Cloud provisioned this; the local dev runtime above stays 3.12.10) |
+| Target runtime (declared) | Python 3.12 (`project.target-version = py312`) |
 | Declared-but-unused dependencies | `pandas`, `numpy`, `altair`, `pydantic` (see PROJECT_PROGRESS.md §5.7) |
 
 ### Runtime configuration in effect
@@ -139,15 +153,29 @@ git-ignored and is not part of the deliverable.
 
 ## 5. Deployment runbook
 
-### 5.1 Streamlit Community Cloud (recommended for a public demo)
+### 5.1 Streamlit Community Cloud — **done**, this is how the live instance was created
 
-0. Done already: the repository is published (`0cc3aaa`) and `CI` is green. Only the pending
-   `assets/screenshots/` commit is outstanding.
-1. Community Cloud → **New app** → **From existing repo** → `hamids-ai-automations/seo-intelligence-ai`,
-   default branch, **Main file path** `app.py`, Python **3.12** (the console step needs an interactive
-   GitHub OAuth login — that is the current blocker).
-2. Optional: **App settings → Secrets** add `GEMINI_API_KEY` / `PAGESPEED_API_KEY` (same names as the env vars).
-3. Deploy and open the app; the Overview page renders at `/` with a bundled sample audit and no keys set.
+Performed through an already-authenticated browser session on <https://share.streamlit.io>:
+
+| Setting | Value used |
+|---|---|
+| GitHub account | `hamids-ai-automations` (personal account `hamidbloger1@gmail.com`) |
+| Repository | `hamids-ai-automations/seo-intelligence-ai` |
+| Branch | `main` |
+| Main file path | `app.py` |
+| Python (provisioned by the platform) | 3.14.10 |
+| Streamlit (resolved from `requirements.txt`) | 1.67.0 |
+| Build result | Succeeded — `Python dependencies were installed` → `Processed dependencies!` → `Uvicorn started on :::8501` |
+| Live URL | <https://hamid-seo-intelligence-ai.streamlit.app/> |
+| Secrets | none added — the app runs on the bundled sample audit |
+
+Non-blocking warning in the build log, kept here for the record:
+`WARN: More than one requirements file detected in the repository` (`requirements.txt` and
+`requirements-dev.txt`). The platform picks one, the build succeeded, and the app started normally — no action
+required, but consolidating to a single file would silence the warning.
+
+To redeploy: push to `main`; Community Cloud rebuilds automatically. Secrets (`GEMINI_API_KEY` /
+`PAGESPEED_API_KEY`) can be added later under **App settings → Secrets** using the same names as the env vars.
 
 ### 5.2 Self-hosted (VM / container)
 
@@ -177,23 +205,48 @@ Settings (integration status). These five steps cover every layer including SQLi
 |---|---|---|
 | Agent API enabled (`enableAgentApi = true`) on a public instance | Automation surface exposed beyond the UI | Set `enableAgentApi = false` in `.streamlit/config.toml` for public deployments unless intentionally used |
 | Ephemeral disk on Community Cloud | Audit history silently resets on redeploy | Document it (done in README); mount a volume or export reports for retention |
-| No live-key testing performed | PSI / Gemini integrations could fail on first real use | Paste a key in Settings and run one audit + one assistant question before announcing the deployment |
+| No live-key testing performed | PSI / Gemini integrations could fail on first real use | The live instance runs keyless, so these paths are inert there; paste a key in Settings and run one audit + one assistant question before advertising the PSI/Gemini features |
 | Test coverage gaps in the models | A regression in the planner, content analyser, competitors, backlinks, `db` or `service` would ship undetected | Scoring, fetcher/SSRF and export paths are now covered; add `test_db.py` and model tests next |
 | ~~`PageSpeed` KPI label defect~~ (PROJECT_PROGRESS.md §5.2) | Real PSI responses were labelled *Heuristic* | Fixed: pages now read `modules.pagespeed.source_label`; regression test added |
 
 ---
 
-## 7. What would move this to "deployed"
+## 7. Deployment checklist — resolved
 
-Done: source published (`0cc3aaa`), CI green, screenshots captured, README screenshots embedded.
+The former "what would move this to deployed" list is now closed:
 
-Remaining — in order:
+1. ~~`git add assets/screenshots && git commit && git push`~~ — still outstanding: `assets/screenshots/` is
+   untracked in the working tree, so the README images resolve locally but not on GitHub yet. **This is a
+   repository-hygiene item, not a deployment blocker** — the hosted app does not depend on it.
+2. ✅ Streamlit Community Cloud app created: `hamids-ai-automations/seo-intelligence-ai`, branch `main`,
+   main file `app.py` (see §5.1).
+3. Screenshots verified on the hosted instance: Overview renders with the bundled sample audit; no secrets needed.
+4. ✅ Live URL verified in a browser: <https://hamid-seo-intelligence-ai.streamlit.app/> → Overview renders
+   (58/100 score, 31 rules, 4 historical audits, 14 sidebar pages). `/_stcore/health` was not curl-probed from
+   outside; the browser render is the verification that was actually performed.
+5. ✅ Live URL recorded here and in `README.md`; the hosted-deployment row in §1 is ✅ Live.
 
-1. `git add assets/screenshots && git commit && git push` so the README images resolve on GitHub.
-2. Create the Streamlit Community Cloud app (needs the interactive GitHub OAuth login): repo
-   `hamids-ai-automations/seo-intelligence-ai`, branch, main file `app.py`, Python 3.12.
-3. Optional: add `GEMINI_API_KEY` / `PAGESPEED_API_KEY` under **App settings → Secrets**.
-4. Verify on the hosted URL: `/_stcore/health` → `ok`, `/` → 200, then the click-through in §5.3.
-5. Record the live URL here and in the README, and flip the "hosted deployment" row above to ✅.
+Status: this project is **published, CI-green and deployed** at
+<https://hamid-seo-intelligence-ai.streamlit.app/>.
 
-Until steps 1–5 are done, this project is **published but not deployed**.
+---
+
+## 8. Live instance — operational notes
+
+- **Fresh, empty SQLite on every cloud start.** Config and database files are not part of the repository
+  (`data/` is git-ignored), so the instance boots against a newly created `seo_intelligence.db`. Everything the
+  hosted Overview shows — the 58/100 score, the 31 evaluated rules and the 4 historical audits seen in the
+  browser check — comes from the **bundled sample audit** the page builds on a first run, not from any data
+  shipped with the repo. The 40 audit rows quoted in §4b are **local** manual-run leftovers and are **never
+  uploaded**.
+- **Ephemeral disk.** Audit history, keyword plans and competitor snapshots created through the hosted UI live on
+  the container's local disk. A rebuild, redeploy (any push to `main`) or platform restart discards them. Export
+  reports from the Reports page if the data matters.
+- **No secret is configured on the hosted instance.** The Gemini assistant and measured PageSpeed CWV stay in
+  their offline/heuristic path until `GEMINI_API_KEY` / `PAGESPEED_API_KEY` are added under
+  **App settings → Secrets**.
+- **Agent API is still enabled** (`enableAgentApi = true` in the committed `.streamlit/config.toml`), so the
+  automation surface is exposed on a public URL — see the first risk in §6.
+- **Root route is `/`.** `GET /overview` returns 404 by design (PROJECT_PROGRESS.md §5.9); this remains true on
+  the hosted instance and is unchanged by the deployment.
+*（内容由AI生成，仅供参考）*

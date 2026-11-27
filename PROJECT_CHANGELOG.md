@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: a60f8e46820ea466ef0868a20e79d739_f3d7b0a8e9fa11f1961f525400f8a581
+    ReservedCode1: +MJbMhW2WzQ1w0DklXPzORMdJ2pNEF1bTScv0lGa8nRIEjXgouqAYaATffsHvUxvxGKLyMrOA+Qsi9DxceeCoK0jPdg08ny2MS8WUwLvnBSfVryJUVRIFmjaHDuJqjyvi5jdz01+QAQD4v/XmMtXAJIczOZafHr/iWbIXbdcVO1dzdJ0dDUQ2vjKeW8=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: a60f8e46820ea466ef0868a20e79d739_f3d7b0a8e9fa11f1961f525400f8a581
+    ReservedCode2: +MJbMhW2WzQ1w0DklXPzORMdJ2pNEF1bTScv0lGa8nRIEjXgouqAYaATffsHvUxvxGKLyMrOA+Qsi9DxceeCoK0jPdg08ny2MS8WUwLvnBSfVryJUVRIFmjaHDuJqjyvi5jdz01+QAQD4v/XmMtXAJIczOZafHr/iWbIXbdcVO1dzdJ0dDUQ2vjKeW8=
+---
+
 # Changelog — SEO Intelligence AI
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows
@@ -6,6 +17,57 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 **Note on dates:** the repository history starts at `0cc3aaa` (initial commit, 2026-11-27), which squashes
 the pre-publication build; the entries below therefore describe what is *in the code* rather than rebaseable
 commits. Everything from `[1.2.0]` onwards is a real, addressable commit.
+
+---
+
+## [1.3.0] — 2026-11-27
+
+Hosted release. No application code changed: rulebook, scoring, pages and dependencies are identical to 1.2.0,
+so audit scores from a local run and from the hosted instance remain directly comparable. What changes is that
+the app is now reachable without a local install. This entry is documentation-only — it records a deployment
+performed through the Streamlit Community Cloud console, not a code commit.
+
+**Live instance: <https://hamid-seo-intelligence-ai.streamlit.app/>**
+
+### Added
+
+- Streamlit Community Cloud deployment — repo `hamids-ai-automations/seo-intelligence-ai`, branch `main`,
+  main file `app.py`; the platform provisioned Python 3.14.10 and resolved streamlit 1.67.0. Build succeeded
+  (`Python dependencies were installed` → `Processed dependencies!` → `Uvicorn started on :::8501`) and the
+  Overview page was confirmed rendering in a browser.
+- A live-demo badge and labelled link at the top of `README.md`, plus a `Hosted demo` / `Hosted data` pair in
+  the Status table.
+- `DEPLOYMENT_STATUS.md` §5.1 now records the settings the deployment actually used, §7 is a resolved
+  checklist, and a new §8 covers live-instance operations (empty database on start, ephemeral disk, no secrets
+  configured, agent API still enabled).
+
+### Changed
+
+- `DEPLOYMENT_STATUS.md` — verdict moved from "published and CI-green, not hosted" to "published, CI-green and
+  deployed"; the status board row "Hosted deployment" flipped from ❌ Pending to ✅ Live with the URL; the
+  environment matrix now separates the local dev runtime (Python 3.12.10) from the hosted runtime (Python
+  3.14.10) and records the declared 3.12 target.
+- `README.md` — the Deployment section describes the existing instance instead of the console steps that were
+  still pending; the claim that nothing in the repository is a live service has been removed.
+- `PROJECT_PROGRESS.md` — the hosted-deployment gap is marked resolved with the live URL and the build evidence.
+- `docs/ARCHITECTURE.md` — version/date stamp bumped to 1.3.0 with a pointer to the live instance; the
+  deployment topology note now reflects Community Cloud.
+
+### Verified
+
+- Overview renders on the hosted instance: 58/100 score, 31 rules evaluated, 4 historical audits, 14 pages in
+  the sidebar — i.e. the bundled sample audit works with no keys and no local data.
+- Non-blocking build warning, recorded rather than fixed: `WARN: More than one requirements file detected in
+  the repository` (`requirements.txt` + `requirements-dev.txt`). The platform selected one, the build and app
+  start were unaffected.
+
+### Known, still open
+
+- `/overview` still returns 404 — Overview is the `default=True` page and is served at `/` (see
+  `PROJECT_PROGRESS.md` §5.9). Unchanged by the deployment.
+- `assets/screenshots/` is still untracked in the working tree; unrelated to hosting, but the README images
+  will not resolve on GitHub until it is committed.
+- The hosted instance runs keyless, so the PageSpeed and Gemini paths stay inactive there.
 
 ---
 
@@ -40,9 +102,10 @@ identical to 1.1.0, so audit scores remain directly comparable. What changes is 
 
 ### Known, still open
 
-- Streamlit Community Cloud deployment is **not** done — it needs an interactive GitHub OAuth login.
+- ~~Streamlit Community Cloud deployment is **not** done — it needs an interactive GitHub OAuth login.~~
+  **Resolved in [1.3.0]** — live at <https://hamid-seo-intelligence-ai.streamlit.app/>.
 - `/overview` returns 404 because Overview is the `default=True` page and is served at `/` (see
-  `PROJECT_PROGRESS.md` §5.9).
+  `PROJECT_PROGRESS.md` §5.9). Still open, unchanged by the deployment.
 
 ---
 
@@ -245,3 +308,4 @@ The state of the application as found in the working tree on 2026-11-26.
 
 Scores are only comparable within a MAJOR version; the audit payload stores the rules that produced it, so old
 records keep their original findings even after the rulebook changes.
+*（内容由AI生成，仅供参考）*
