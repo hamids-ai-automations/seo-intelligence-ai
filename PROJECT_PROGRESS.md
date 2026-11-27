@@ -1,6 +1,6 @@
 # PROJECT PROGRESS — SEO Intelligence AI
 
-**Version:** 1.1.0 · **Last updated:** 2026-11-27 · **Evaluated at:** `D:\GitHub Profile\streamlit.io\seo-intelligence-ai`
+**Version:** 1.2.0 · **Last updated:** 2026-11-27 · **Evaluated at:** `D:\GitHub Profile\streamlit.io\seo-intelligence-ai`
 
 This document records what actually exists in the repository, how it was verified, and what is still
 missing. Status claims below are backed by commands that were run against the real code on 2026-11-27
@@ -26,9 +26,9 @@ missing. Status claims below are backed by commands that were run against the re
 | Lint | ✅ Clean | `ruff check .` → all checks passed |
 | README / architecture / progress / changelog / deployment docs | ✅ Complete (this pass) | This file + `README.md`, `docs/ARCHITECTURE.md`, `PROJECT_CHANGELOG.md`, `DEPLOYMENT_STATUS.md` |
 | Secrets template | ✅ Complete (this pass) | `.streamlit/secrets.toml.example` |
-| CI workflow (lint + tests + render smoke) | ✅ Complete (this pass) | `.github/workflows/ci.yml` |
-| Git repository / remote | ❌ Missing | No `.git` directory; no commits, no remote |
-| Screenshots | ❌ Missing | `assets/screenshots/` exists but is empty |
+| CI workflow (lint + tests + render smoke) | ✅ Green on GitHub | `.github/workflows/ci.yml`, runs on push |
+| Git repository / remote | ✅ Published | `github.com/hamids-ai-automations/seo-intelligence-ai`, first commit `0cc3aaa` |
+| Screenshots | ✅ Captured | 13 full-page PNGs in `assets/screenshots/` (untracked — commit pending) |
 | Google Search Console / Analytics / Ads integration | ❌ Not implemented | No client, no key, no code path |
 | Dedicated "Technical SEO Analyzer" page | ✅ Complete | `app_pages/technical.py` (route `/technical`, Audit group); the technical family — 6 checks, 25 points — rendered from the active audit |
 | Dedicated "On-Page SEO Analyzer" page | ✅ Complete | `app_pages/onpage.py` (route `/on-page`, Audit group); on_page family — 7 checks, 25 points — plus SERP preview and keyword placements |
@@ -107,10 +107,10 @@ Notes:
 
 ## 5. Known gaps and defects (honest backlog)
 
-### 5.1 No Git history
-There is no `.git` directory, so nothing has been committed and no remote exists. The CI workflow added in
-this pass cannot run until the project is `git init`-ed and pushed to
-`https://github.com/hamids-ai-automations/seo-intelligence-ai`.
+### 5.1 No Git history — RESOLVED
+Published at `https://github.com/hamids-ai-automations/seo-intelligence-ai`, first commit `0cc3aaa`
+(13 pages, 95 tests). The `CI` workflow runs on every push (lint → pytest → 13-page render smoke) and is
+green. The only untracked artefact left is `assets/screenshots/`.
 
 ### 5.2 PageSpeed KPI label always reads "Heuristic" — FIXED
 `app_pages/pagespeed.py` selected the KPI caption with `result.source == "api"`, while `modules/pagespeed.py`
@@ -119,8 +119,11 @@ Fixed by adding `modules.pagespeed.is_measured()` / `source_label()` and making 
 instead of comparing literals; `tests/test_pagespeed_source.py` locks the mapping (psi → API, estimate →
 Heuristic, missing → None).
 
-### 5.3 Screenshots missing
-`assets/screenshots/` is empty. The README lists the ten intended filenames.
+### 5.3 Screenshots missing — RESOLVED
+13 full-page screenshots now exist in `assets/screenshots/`, one per page (`01-overview.png` …
+`13-about.png`, 1600 px wide, 3.39 MB total), captured from the running app on port 8511 with the bundled
+sample audit loaded and no API keys. All 13 routes rendered without a Streamlit exception; `/content` and
+`/competitors` show their designed empty states. The README embeds them by relative path.
 
 ### 5.4 Required integrations absent
 Google Search Console, Google Analytics and Google Ads integrations are **not implemented** in any form:
@@ -155,14 +158,31 @@ All 13 pages in the brief now exist. `app_pages/technical.py` (`/technical`), `a
 5 groups / 13 pages. The two analysers read the active audit instead of re-scoring it, so their numbers
 cannot drift from the headline 100-point score — `modules/auditor.py` stays the only scorer.
 
+### 5.9 `/overview` returns 404 — open routing quirk
+The Overview page is registered as `st.Page(overview_page, title="Overview", url_path="overview",
+default=True)`. Streamlit mounts the default page at the app root, so the explicit `url_path` is ignored:
+`GET /overview` answers **404 Page not found** while `GET /` renders Overview correctly. Every other page
+resolves at its declared path.
+
+Impact: cosmetic for navigation (the sidebar link works, it points at `/`), but any external link, smoke
+script or monitoring probe that assumes `/overview` will fail — the screenshot pass had to switch to `/` for
+exactly this reason.
+
+Fix options, in order of preference: (a) drop `default=True` and route `/` to a redirect, (b) keep
+`default=True` and delete `url_path` so the mismatch is not implied, (c) add a `st.switch_page` redirect stub.
+Untouched for now because changing the default page changes the first URL every user sees; recorded here so
+it is not rediscovered as a bug. `DEPLOYMENT_STATUS.md` §5.3 probes `/` accordingly.
+
 ---
 
 ## 6. Suggested next steps (ordered by value)
 
-1. `git init`, first commit, push to the configured `REPO_URL`, then confirm the CI workflow runs green.
-2. Capture the screenshots listed in the README (the two analyser pages and About now deserve shots too).
-3. Add `tests/test_db.py` (round-trip save → get → delete against a temporary DB) and cover the remaining
+1. Commit `assets/screenshots/` and push so the README images resolve on GitHub.
+2. Deploy to Streamlit Community Cloud (blocked on interactive GitHub OAuth login) — then record the live URL
+   in `DEPLOYMENT_STATUS.md` §7.
+3. Resolve the `/overview` 404 quirk (§5.9) or document the root URL as canonical in the README.
+4. Add `tests/test_db.py` (round-trip save → get → delete against a temporary DB) and cover the remaining
    untested models: keyword planner, content analyser, competitors, backlinks.
-4. Decide whether Search Console / Analytics integration is in scope at all (currently explicitly out of
+5. Decide whether Search Console / Analytics integration is in scope at all (currently explicitly out of
    scope).
-5. Trim unused dependencies (§5.7) — the only open item in this document.
+6. Trim unused dependencies (§5.7).

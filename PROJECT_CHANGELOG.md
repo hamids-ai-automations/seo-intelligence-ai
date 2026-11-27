@@ -3,9 +3,46 @@
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-**Note on dates:** this project has no Git history yet (no `.git` directory existed when this changelog was
-written), so the initial build below cannot be reconstructed into commits. Entries distinguish between what is
-*in the code* and what was *added in the documentation pass of 2026-11-26*.
+**Note on dates:** the repository history starts at `0cc3aaa` (initial commit, 2026-11-27), which squashes
+the pre-publication build; the entries below therefore describe what is *in the code* rather than rebaseable
+commits. Everything from `[1.2.0]` onwards is a real, addressable commit.
+
+---
+
+## [1.2.0] — 2026-11-27
+
+Publication and evidence release. No application code changed: rulebook, scoring and page behaviour are
+identical to 1.1.0, so audit scores remain directly comparable. What changes is what the repository *proves*.
+
+### Added
+
+- `assets/screenshots/` — 13 full-page captures, one per page (`01-overview.png` … `13-about.png`), taken
+  from the running app at 1600×1000 viewport with the bundled sample audit loaded and no API keys configured.
+  `/content` and `/competitors` are shown in their designed empty states rather than with mocked data.
+- A `Status` block in `README.md` recording repository URL, CI state, the still-pending hosted deployment and
+  the canonical app root.
+
+### Changed
+
+- `README.md` — the screenshot section is now thirteen real embedded images with captions, replacing the
+  placeholder filename table; the deployment section records that the GitHub push is done and only the
+  Streamlit Cloud console steps remain.
+- `DEPLOYMENT_STATUS.md` — verdict rewritten from "runnable locally, not published" to "published and
+  CI-green, not hosted"; the readiness matrix, checklist, post-deploy smoke probe (`/` instead of
+  `/overview`) and "what would move this to deployed" list were all corrected.
+- `PROJECT_PROGRESS.md` — §5.1 (no Git history) and §5.3 (screenshots missing) marked resolved; new §5.9
+  documents the `/overview` 404 routing quirk.
+
+### Published
+
+- Source: <https://github.com/hamids-ai-automations/seo-intelligence-ai>, first commit `0cc3aaa`, 13 pages,
+  95 tests. GitHub Actions `CI` is green (ruff → pytest → 13-page render smoke → secrets guard).
+
+### Known, still open
+
+- Streamlit Community Cloud deployment is **not** done — it needs an interactive GitHub OAuth login.
+- `/overview` returns 404 because Overview is the `default=True` page and is served at `/` (see
+  `PROJECT_PROGRESS.md` §5.9).
 
 ---
 

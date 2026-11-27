@@ -1,6 +1,6 @@
 # Architecture — SEO Intelligence AI
 
-**Version:** 1.0.0 · **Last reviewed:** 2026-11-26
+**Version:** 1.2.0 · **Last reviewed:** 2026-11-27
 Scope: how the shipped code in `D:\GitHub Profile\streamlit.io\seo-intelligence-ai` is actually structured.
 Every statement below is derived from the source; anything merely planned is called out as such.
 

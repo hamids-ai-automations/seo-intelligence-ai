@@ -13,6 +13,19 @@ measured.
 
 ---
 
+## Status
+
+| | |
+|---|---|
+| **Repository** | [hamids-ai-automations/seo-intelligence-ai](https://github.com/hamids-ai-automations/seo-intelligence-ai) — public, first commit `0cc3aaa` |
+| **CI** | Green — `.github/workflows/ci.yml` runs `ruff check`, `pytest` (95 tests) and a headless render gate over all 13 pages |
+| **Hosted demo** | **Not deployed yet.** Streamlit Community Cloud needs an interactive GitHub OAuth login, which has not been completed. Run it locally: see [Local setup](#local-setup) |
+| **App root** | `/` — the Overview page is the default route, so `/overview` returns 404 by design (see `PROJECT_PROGRESS.md` §5.9) |
+
+Nothing in this repository is a live service; the screenshots below were taken from a local run.
+
+---
+
 ## Table of contents
 
 - [What this is (and what it is not)](#what-this-is-and-what-it-is-not)
@@ -160,7 +173,7 @@ seo-intelligence-ai/
 ├── scripts/smoke_pages.py     # headless AppTest render check for entry point + 13 pages
 ├── tests/                     # pytest suite: parser, 100-point scoring invariants,
 │                              # fetcher/SSRF guards, report exports, PageSpeed labels
-├── assets/screenshots/        # screenshot destination (see Screenshots)
+├── assets/screenshots/        # 13 page screenshots (see Screenshots)
 ├── .streamlit/config.toml     # dense-dashboard theme, headless server, agent API opted in
 └── .github/workflows/ci.yml   # ruff + pytest + page render smoke
 ```
@@ -289,35 +302,73 @@ is `os.environ` → `st.secrets` → missing.
 
 ## Screenshots
 
-The `assets/screenshots/` directory exists but **is currently empty — no screenshots have been captured
-yet.** The intended set, one per page, is:
+Captured from the running app on Windows 10 (Chromium, viewport 1600×1000, full-page, light theme) with the
+bundled sample audit loaded and no API keys configured — the state a fresh clone starts in. The six pages that
+had no saved data at capture time show their designed empty states rather than mocked content.
 
-| File to capture | Page |
-|---|---|
-| `assets/screenshots/01-overview.png` | Overview |
-| `assets/screenshots/02-auditor.png` | SEO Auditor |
-| `assets/screenshots/03-pagespeed.png` | PageSpeed & Performance |
-| `assets/screenshots/04-keywords.png` | Keyword Intelligence |
-| `assets/screenshots/05-content.png` | Content Intelligence |
-| `assets/screenshots/06-competitors.png` | Competitor Analysis |
-| `assets/screenshots/07-backlinks.png` | Backlink & Authority |
-| `assets/screenshots/08-assistant.png` | AI SEO Assistant |
-| `assets/screenshots/09-reports.png` | Reports |
-| `assets/screenshots/10-settings.png` | Settings & Integrations |
+**01 · Overview** — The default page, served at `/`. Score, grade, provenance of every number, and the priority queue.
 
-Capture at 1440×900 with the bundled sample audit loaded (no keys needed), then embed like this:
-
-```markdown
 ![Overview](assets/screenshots/01-overview.png)
-```
 
----
+**02 · SEO Auditor** — All 31 rules with points, evidence and remediation across the four tabs; JSON/CSV export.
+
+![SEO Auditor](assets/screenshots/02-auditor.png)
+
+**03 · Technical SEO Analyzer** — The technical family in isolation: 6 checks, 25 points, plus the crawl facts the fetcher observed.
+
+![Technical SEO Analyzer](assets/screenshots/03-technical.png)
+
+**04 · On-Page SEO Analyzer** — The on-page family: 7 checks, 25 points, SERP preview and field lengths against configured targets.
+
+![On-Page SEO Analyzer](assets/screenshots/04-on-page.png)
+
+**05 · PageSpeed & Performance** — Core Web Vitals with the data-source badge; the offline estimator is labelled, never disguised as measured.
+
+![PageSpeed & Performance](assets/screenshots/05-pagespeed.png)
+
+**06 · Keyword Intelligence** — Cluster plan with intent, difficulty and volume — every figure tagged with provenance.
+
+![Keyword Intelligence](assets/screenshots/06-keywords.png)
+
+**07 · Content Intelligence** — Draft analysis and brief builder. Empty state shown: no draft was analysed in this session.
+
+![Content Intelligence](assets/screenshots/07-content.png)
+
+**08 · Competitor Analysis** — The same rubric applied to competing domains. Empty state shown: no competitors scored yet.
+
+![Competitor Analysis](assets/screenshots/08-competitors.png)
+
+**09 · Backlink & Authority** — Modelled authority profile, with every value labelled as modelled.
+
+![Backlink & Authority](assets/screenshots/09-backlinks.png)
+
+**10 · AI SEO Assistant** — Grounded chat; without a key it answers from the offline knowledge base.
+
+![AI SEO Assistant](assets/screenshots/10-assistant.png)
+
+**11 · Reports** — Rebuild a saved audit into PDF/CSV/JSON without re-fetching the site.
+
+![Reports](assets/screenshots/11-reports.png)
+
+**12 · Settings & Integrations** — Key status, network default, database statistics and the guarded reset.
+
+![Settings & Integrations](assets/screenshots/12-settings.png)
+
+**13 · About Developer** — Author, stack, and the live rubric read from the rule registry.
+
+![About Developer](assets/screenshots/13-about.png)
+
+All 13 files live in `assets/screenshots/` and are referenced with relative paths, so they render on GitHub and
+in any local Markdown viewer.
 
 ## Deployment
 
 ### Streamlit Community Cloud
 
-1. Push this repository to GitHub (the default branch should contain `app.py` at the repo root).
+The source is already published at `hamids-ai-automations/seo-intelligence-ai` with `app.py` at the
+repository root, so only the console steps remain — the hosted instance itself does **not** exist yet.
+
+1. ~~Push the repository to GitHub~~ — done.
 2. In Streamlit Community Cloud choose **New app → From existing repo**, then set **Main file path** to
    `app.py`.
 3. Select **Python 3.12**; dependencies come from `requirements.txt` automatically.

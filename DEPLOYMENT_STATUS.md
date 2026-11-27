@@ -1,10 +1,12 @@
 # DEPLOYMENT STATUS — SEO Intelligence AI
 
-**Version:** 1.1.0 · **Assessed:** 2026-11-27 · **Assessor:** local automated verification on the development machine
+**Version:** 1.2.0 · **Assessed:** 2026-11-27 · **Assessor:** local automated verification plus the GitHub Actions run
 
-Verdict up front: **runnable and demonstrable locally; not yet published anywhere.** The application starts,
-serves every route and passes lint/test/render gates on the local machine. It is blocked from being *deployed*
-only by repository hygiene items (no Git history, no captured screenshots), not by application defects.
+Verdict up front: **published and CI-green on GitHub; still not hosted anywhere.** The source is public at
+<https://github.com/hamids-ai-automations/seo-intelligence-ai> (first commit `0cc3aaa`) and the `CI` workflow
+runs lint → pytest → headless render gate on every push. What remains is only the hosted instance: Streamlit
+Community Cloud deployment has **not** been performed because it requires an interactive GitHub OAuth login
+that cannot be completed unattended. Nothing here should be read as "live".
 
 ---
 
@@ -20,10 +22,10 @@ only by repository hygiene items (no Git history, no captured screenshots), not 
 | Offline demo (no keys, no network) | ✅ Ready | Bundled sample audit auto-loads on Overview |
 | Optional live data (Gemini / PageSpeed) | ✅ Ready, unverified live | Code paths exist; no live key present on this machine, so `psi` and model calls were not exercised |
 | Secrets handling | ✅ Ready | `.streamlit/secrets.toml` git-ignored; template added; keys never persisted or logged |
-| CI pipeline definition | ✅ Ready (unexecuted) | `.github/workflows/ci.yml` added; cannot run until a Git remote exists |
-| Git repository / remote | ❌ Blocking | No `.git` directory → nothing committed, no push target, CI cannot trigger |
-| Screenshots for the README | ❌ Gap | `assets/screenshots/` empty |
-| Hosted deployment (Community Cloud / VM) | ❌ Not attempted | No hosted instance exists |
+| CI pipeline | ✅ Green | `.github/workflows/ci.yml` runs on push: `ruff check`, `pytest` (95), `scripts/smoke_pages.py` (13 pages), secrets guard |
+| Git repository / remote | ✅ Published | `github.com/hamids-ai-automations/seo-intelligence-ai`, branch published, first commit `0cc3aaa` |
+| Screenshots for the README | ✅ Captured | 13 full-page PNGs (`01-overview.png` … `13-about.png`, 3.39 MB total) in `assets/screenshots/`; still untracked in the working tree — commit pending |
+| Hosted deployment (Community Cloud / VM) | ❌ Pending | No hosted instance exists. Community Cloud needs an interactive GitHub OAuth login, which blocks unattended runs; self-hosting is unstarted |
 | Persistent storage in hosting | ⚠️ Design note | SQLite lives on the instance's local disk; ephemeral hosts lose history on redeploy |
 
 ---
@@ -74,12 +76,33 @@ only by repository hygiene items (no Git history, no captured screenshots), not 
 | 6 | Report directory auto-created on write | ✅ `modules/reporting.write_report_files` creates it |
 | 7 | Telemetry disabled | ✅ |
 | 8 | Agent API decision for public hosting | ⚠️ currently **enabled** — turn off if not needed |
-| 9 | Git repository initialised and pushed | ❌ blocking |
-| 10 | Screenshots captured | ❌ gap (cosmetic for deployment, visible in README) |
+| 9 | Git repository initialised and pushed | ✅ public repo, CI green |
+| 10 | Screenshots captured | ✅ 13 PNGs in `assets/screenshots/` (commit still pending) |
 
 ---
 
-## 4. Verification log (2026-11-27)
+## 4. Publication state
+
+```
+$ git log --oneline -1
+0cc3aaa feat: initial commit - SEO Intelligence AI
+
+$ git remote -v
+origin  https://github.com/hamids-ai-automations/seo-intelligence-ai.git (fetch)
+origin  https://github.com/hamids-ai-automations/seo-intelligence-ai.git (push)
+```
+
+GitHub Actions (`CI`, Python 3.12) runs on push and is green: `ruff check` → `pytest` (95 passed) →
+`scripts/smoke_pages.py` (`ALL PAGES RENDER (13 pages + entrypoint)`) → secrets-committed guard.
+No `data/` directory is produced inside the checkout during CI.
+
+Known routing quirk (tracked in PROJECT_PROGRESS.md §5.9): the Overview page is registered with
+`default=True`, so Streamlit serves it at `/` and ignores its `url_path="overview"`; `GET /overview` returns
+404. Use `/` for the app root.
+
+---
+
+## 4b. Verification log (2026-11-27)
 
 ```
 $ ruff check .
@@ -118,12 +141,13 @@ git-ignored and is not part of the deliverable.
 
 ### 5.1 Streamlit Community Cloud (recommended for a public demo)
 
-1. `git init && git add -A && git commit -m "SEO Intelligence AI 1.1.0"` in the project directory.
-2. Add the remote (`https://github.com/hamids-ai-automations/seo-intelligence-ai`) and push the default branch.
-3. Confirm the `CI` workflow runs green (lint → pytest → render smoke).
-4. Community Cloud → **New app** → pick the repo/branch → **Main file path** `app.py` → Python **3.12**.
-5. Optional: **App settings → Secrets** add `GEMINI_API_KEY` / `PAGESPEED_API_KEY` (same names as the env vars).
-6. Deploy and open the app; the Overview page should render a sample audit with no keys set.
+0. Done already: the repository is published (`0cc3aaa`) and `CI` is green. Only the pending
+   `assets/screenshots/` commit is outstanding.
+1. Community Cloud → **New app** → **From existing repo** → `hamids-ai-automations/seo-intelligence-ai`,
+   default branch, **Main file path** `app.py`, Python **3.12** (the console step needs an interactive
+   GitHub OAuth login — that is the current blocker).
+2. Optional: **App settings → Secrets** add `GEMINI_API_KEY` / `PAGESPEED_API_KEY` (same names as the env vars).
+3. Deploy and open the app; the Overview page renders at `/` with a bundled sample audit and no keys set.
 
 ### 5.2 Self-hosted (VM / container)
 
@@ -139,7 +163,7 @@ history must survive restarts.
 
 ```bash
 curl -fsS https://<host>/_stcore/health        # expect: ok
-curl -s -o /dev/null -w "%{http_code}\n" https://<host>/overview
+curl -s -o /dev/null -w "%{http_code}\n" https://<host>/               # expected: 200 (Overview is the default page)
 ```
 
 Then click through: Overview → SEO Auditor (run a bundled sample) → PageSpeed → Reports (export PDF) →
@@ -161,9 +185,15 @@ Settings (integration status). These five steps cover every layer including SQLi
 
 ## 7. What would move this to "deployed"
 
-1. `git init` + first commit + push to `REPO_URL`.
-2. Green CI run.
-3. Community Cloud (or VM) instance created and reachable.
-4. Health endpoint and the five-step click-through verified on the hosted URL.
-5. Screenshots captured and committed (README placeholders replaced).
-6. Record the live URL in this file and in the README.
+Done: source published (`0cc3aaa`), CI green, screenshots captured, README screenshots embedded.
+
+Remaining — in order:
+
+1. `git add assets/screenshots && git commit && git push` so the README images resolve on GitHub.
+2. Create the Streamlit Community Cloud app (needs the interactive GitHub OAuth login): repo
+   `hamids-ai-automations/seo-intelligence-ai`, branch, main file `app.py`, Python 3.12.
+3. Optional: add `GEMINI_API_KEY` / `PAGESPEED_API_KEY` under **App settings → Secrets**.
+4. Verify on the hosted URL: `/_stcore/health` → `ok`, `/` → 200, then the click-through in §5.3.
+5. Record the live URL here and in the README, and flip the "hosted deployment" row above to ✅.
+
+Until steps 1–5 are done, this project is **published but not deployed**.

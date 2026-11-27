@@ -18,7 +18,7 @@ AUTHOR_NAME = "Muhammad Hamid"
 AUTHOR_GITHUB = "https://github.com/hamids-ai-automations"
 AUTHOR_PORTFOLIO = "https://marvis.web.app"
 REPO_URL = "https://github.com/hamids-ai-automations/seo-intelligence-ai"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.2.0"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
